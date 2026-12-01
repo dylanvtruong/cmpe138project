@@ -1,7 +1,7 @@
 statement,estimate_MB,processed_MB,billed_MB,elapsed_s,job_id
-cmpe138_project.accident_summary,22.86,22.86,23.07,1.2,5f5c7960-7d57-4c4f-8fa9-f3853af8a21a
-cmpe138_project.accident_tuned,51.49,51.49,52.43,2.05,f7ba5927-8e70-4e54-b600-847c97184480
-cmpe138_project.person_tuned,291.44,291.44,291.5,2.02,7b31347e-b123-42b9-a4d8-0ecd6d17a2ff
-cmpe138_project.vehicle_tuned,106.57,106.57,106.95,1.57,e44dc060-05d9-4709-b557-d220270ba007
-cmpe138_project.distract_tuned,26.41,26.41,27.26,1.47,08674821-661c-4c16-b9f9-774f33593f1d
-cmpe138_project.drimpair_tuned,30.16,30.16,30.41,1.43,16a3c524-56eb-4e7f-952f-b21a444c4d1d
+cmpe138_project.accident_summary,22.86,22.86,23.07,1.0,36b71f0d-14fb-4863-81a8-99884a29fcaf
+cmpe138_project.accident_tuned,51.49,51.49,52.43,1.81,7de067ba-f85f-476a-ba9f-5f02b07778ba
+cmpe138_project.person_tuned,291.44,291.44,291.5,2.02,2f0915c0-0bb1-4884-bf80-50ec93c01e7a
+cmpe138_project.vehicle_tuned,106.57,106.57,106.95,1.65,f332d676-d1b6-4ef0-87db-ab73897b2344
+cmpe138_project.distract_tuned,26.41,26.41,27.26,1.7,39ad3946-907f-4698-922a-b82e4d982375
+cmpe138_project.drimpair_tuned,30.16,30.16,30.41,1.59,65863c97-f7b1-4a5e-a504-9969aa5a727d
