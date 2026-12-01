@@ -164,10 +164,137 @@ by state and year.
 - Question 8 tests updating a crash flag.
 - Question 9 looks up historical crashes by state, hour, and year and excludes flagged records.
 
-## How to Start the Application
-- Pull the repo and have the google cloud cli installed
-- run `python app.py`
+### (Phase 3)
 
-## How to Reset
-- run `python seed.py`
-- Alternatively, use the soft reset feature in the application by pressing `r`
+A command-line application on top of a BigQuery copy of FARS (Fatality Analysis Reporting System)
+crash data. It answers the questions from our proposal, makes two changes to the data through its
+own interface (flag a crash, insert a new release year), and can put the data back to the seeded state.
+Nothing is deployed: everything runs from a laptop against our own BigQuery project.
+
+### What the application is
+
+`app.py` is an interactive menu. Pick a question and it asks only for what that question needs
+(a state, years, hours of the day), prints the dry-run estimate of how many bytes the query will
+read, waits for Enter, then runs it and shows the result.
+
+| Menu choice | What it does |
+|---|---|
+| 1 | Which states had the most fatal crashes, and how trends vary over time |
+| 2 | Share of fatal crashes with an alcohol-impaired driver |
+| 3 | Impairment categories with the most fatalities, by state and year |
+| 4 | Time of day and distracted-driving crashes |
+| 5 | Vehicle type vs. distracted or impaired driving |
+| 6 | Safety equipment vs. fatal or severe injuries |
+| 9 | Historical fatal-crash pattern for a state and hours of travel |
+| `l` | List individual crashes matching a state, hours and years |
+| 7 | **Change:** insert a new release year (a year not in the seed) |
+| 8 / `u` | **Change:** flag / unflag a crash so Q9 excludes it |
+| `d` | Switch between the seeded tables and the tuned tables |
+| `s` | Status: row count of every table and a seeded-state check |
+| `r` | **Reset** the data to the seeded state |
+
+## System diagram
+## System diagram
+
+```
+User -> app.py (menu)
+          |-> queries.py (one builder per question) ---\
+          |-> changes.py (insert, flag, reset, status) -+-> db.py -> BigQuery: cmpe138_project
+                                                                       ^        ^
+seed.py -- copies 2000-2018 from public dataset -----------------------+        |
+measure.py tuning (tuning.sql) -- builds tuned tables --------------------------+
+measure.py workload -- runs workload.sql / workload_after.sql -> results_*.csv
+```
+
+## What to install
+
+1. Python 3.9 or newer.
+2. The Google Cloud CLI (`gcloud`): https://cloud.google.com/sdk/docs/install
+3. The BigQuery client library:
+   ```
+   pip install google-cloud-bigquery
+   ```
+4. A Google Cloud project with BigQuery enabled (we use our own project; nothing is shared).
+
+## How to sign in
+
+```
+gcloud auth application-default login
+```
+
+A browser window opens; sign in with the Google account that owns the project. No keys or
+credentials are stored in this repository.
+
+## How to set the project id
+
+Use the id of your own Google Cloud project.
+
+- PowerShell: `$env:GCP_PROJECT_ID = "your-project-id"`
+- Mac / Linux: `export GCP_PROJECT_ID=your-project-id`
+
+On Windows, use `py` instead of `python` if `python` is not found.
+
+Optional settings (defaults shown): `FARS_START_YEAR=2000`, `FARS_END_YEAR=2018`.
+Set these the same way in every terminal that runs the seed, the app or `measure.py`,
+because reset treats years outside this range as "inserted" rows.
+
+## How to seed
+
+```
+python seed.py
+```
+
+This creates the dataset if needed, copies the seven tables for 2000-2018 from the public dataset
+(replacing existing copies), adds the `is_flagged` column, declares the (not enforced) keys, and
+ends by printing every table's row count and a duplicate-key check. It asks `y/N` before it
+replaces anything and shows the estimated bytes first.
+
+Then build the tuned tables (one time):
+
+```
+python measure.py tuning tuning.sql tuning
+```
+
+This runs each statement in `tuning.sql` once (`CREATE OR REPLACE TABLE ...`), prints the
+one-time rebuild cost (bytes processed and time) for each, and saves `results_tuning.csv`.
+
+## How to run the workload
+
+```
+python measure.py workload workload.sql before
+python measure.py workload workload_after.sql after
+```
+
+For each question it prints the dry-run estimate, runs the query three times with the cache off,
+and reports bytes processed, bytes billed and median time. Questions 7 and 8 change data, so the
+script runs the undo statement from the file after each run. Results are saved to
+`results_before.csv` and `results_after.csv`.
+
+## How to start the application
+
+```
+python app.py
+```
+
+Use `python app.py --design after` to start on the tuned tables. Press `s` first to confirm the
+connection and see the row counts.
+
+## How to reset
+
+- In the app, press `r`: removes inserted years, clears every flag, rebuilds `accident_summary`,
+  then prints the row-count status.
+- From scratch: `python seed.py`, then `python measure.py tuning tuning.sql tuning` to rebuild the
+  tuned copies.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `app.py` | Interactive menu |
+| `queries.py` | One query builder per question; values are passed as query parameters |
+| `changes.py` | Insert a year, flag a crash, reset, status |
+| `db.py` | BigQuery client, dry-run estimate, run, print |
+| `seed.py` | Copies the data into our dataset and checks keys |
+| `tuning.sql` | Builds the tuned tables (Phase 2 changes) |
+| `measure.py` | Measures the workload and the tuning rebuild |
+| `workload.sql`, `workload_after.sql` | The nine questions on the seeded and tuned tables |
