@@ -36,6 +36,10 @@ def insert_year(year, design):
     print(f"Estimate before running: {db.mb(db.estimate(sql, p))} MB")
     job, _ = run(sql, p)
     print(f"Inserted {job.num_dml_affected_rows} row(s).")
+    if not job.num_dml_affected_rows:
+        print("The public dataset has no rows for that year (or you already hold it). Either use menu "
+              "option n to add a new crash by hand, or seed a shorter range "
+              "(FARS_END_YEAR=2017) and insert 2018 as the 'new release'.")
     print(f"AFTER:  {_year_count(t, year):,} crashes with L_YEAR={year} in {t}")
     if design == "after":
         print("accident_summary is now stale (Q1/Q2 read it). Use the refresh option.")
@@ -121,3 +125,27 @@ def reset():
         refresh_summary()
     print()
     status()
+
+
+def insert_crash(year, state, case, hour, fatals, drunk, design):
+    """Q7 without the public dataset: add one new crash record by hand.
+    The year must be outside the seeded range so that reset can remove it."""
+    t = _tbl(design)
+    if START_YEAR <= year <= END_YEAR:
+        print(f"Use a year outside {START_YEAR}-{END_YEAR}, so that reset can remove the new crash.")
+        return
+    print(f"BEFORE: {_year_count(t, year):,} crashes with L_YEAR={year} in {t}")
+    # BigQuery does not enforce primary keys; NOT EXISTS keeps (L_YEAR, ST_CASE) unique.
+    sql = (f"INSERT INTO {DATASET}.{t} (L_YEAR, STATE, ST_CASE, HOUR, FATALS, DRUNK_DR) "
+           "SELECT @y, @s, @c, @h, @f, @d FROM (SELECT 1) "
+           f"WHERE NOT EXISTS (SELECT 1 FROM {DATASET}.{t} WHERE L_YEAR = @y AND ST_CASE = @c)")
+    params = [int_param("y", year), db.value_param("s", state), int_param("c", case),
+              int_param("h", hour), int_param("f", fatals), int_param("d", drunk)]
+    job, _ = run(sql, params)
+    if not job.num_dml_affected_rows:
+        print("Nothing inserted: that (L_YEAR, ST_CASE) key already exists.")
+        return
+    print(f"Inserted {job.num_dml_affected_rows} row(s).")
+    print(f"AFTER:  {_year_count(t, year):,} crashes with L_YEAR={year} in {t}")
+    if design == "after":
+        print("accident_summary is now stale (Q1/Q2 read it). Use the refresh option.")

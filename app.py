@@ -127,7 +127,8 @@ def print_menu(design):
     for q, (title, _) in queries.QUESTIONS.items():
         print(f"  {q}  {title}   (asks: {', '.join(ASKS[q])})")
     print("  l  list individual crashes   (asks: state, hours, years)")
-    print("  7  insert a new year    8  flag a crash    u  unflag a crash")
+    print("  7  insert a year from the public dataset    n  add one new crash by hand")
+    print("  8  flag a crash    u  unflag a crash")
     print("  d  toggle design (before/after)    s  status    x  refresh summary (after design)")
     print("  r  reset to seeded state    q  quit")
 
@@ -147,6 +148,16 @@ def menu(design):
                 run_query(*queries.crash_list(gather("l", design)))
             elif choice == "7":
                 changes.insert_year(int(input("Year to insert (not in the seed, e.g. 2019): ")), design)
+            elif choice == "n":
+                year = int(input(f"Year (outside {db.START_YEAR}-{db.END_YEAR}, e.g. 2019): "))
+                state = None
+                while state is None:
+                    state = ask_state(None)
+                case = int(input("ST_CASE (new, unique for that year) [990001]: ") or 990001)
+                hour = ask_range("Hour of day 0-23", (12, 12), 0, 23, "Hour")[0]
+                fatals = int(input("Fatalities [1]: ") or 1)
+                drunk = int(input("Alcohol-impaired drivers [0]: ") or 0)
+                changes.insert_crash(year, state, case, hour, fatals, drunk, design)
             elif choice in ("8", "u"):
                 year = int(input("L_YEAR: "))
                 case = int(input("ST_CASE: "))
