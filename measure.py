@@ -134,7 +134,7 @@ def main():
         print(__doc__)
         sys.exit(1)
     mode, path = sys.argv[1], sys.argv[2]
-    label = sys.argv[3] if len(sys.argv) > 3 else os.path.splitext(path)[0]
+    label = sys.argv[3] if len(sys.argv) > 3 else os.path.splitext(os.path.basename(path))[0]
     rows = measure_tuning(path) if mode == "tuning" else measure_workload(path, label)
     if not rows:
         print("No statements found.")
