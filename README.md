@@ -165,9 +165,9 @@ by state and year.
 - Question 9 looks up historical crashes by state, hour, and year and excludes flagged records.
 
 ## How to Start the Application
-
-To come.
+- Pull the repo and have the google cloud cli installed
+- run `python app.py`
 
 ## How to Reset
-
-To come.
+- run `python seed.py`
+- Alternatively, use the soft reset feature in the application by pressing `r`
