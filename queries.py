@@ -101,7 +101,7 @@ def q3(f):
 SELECT r.L_YEAR, r.STATE, r.DRIMPAIR, COUNT(*) AS crash_count, SUM(accident.FATALS) AS total_fatalities
 FROM (
   SELECT DISTINCT L_YEAR, STATE, ST_CASE, DRIMPAIR
-  FROM {tbl('drimpair', f)}
+  FROM {tbl('drimpair', f)} AS dr
   {where(c + ["DRIMPAIR IS NOT NULL", "DRIMPAIR != ''"])}
 ) AS r
 JOIN {tbl('accident', f)} AS accident
@@ -155,7 +155,7 @@ WITH distracted AS (
 ),
 impaired AS (
   SELECT DISTINCT L_YEAR, ST_CASE, VEH_NO
-  FROM {tbl('drimpair', f)}
+  FROM {tbl('drimpair', f)} AS dr
   WHERE L_YEAR BETWEEN @y0 AND @y1
     AND DRIMPAIR IS NOT NULL
     AND TRIM(CAST(DRIMPAIR AS STRING)) NOT IN ('', '0')
