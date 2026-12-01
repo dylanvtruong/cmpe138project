@@ -80,10 +80,10 @@ FROM (
 """
 
 DATASET_ID = "cmpe138_project"
-START_YEAR = int(os.environ.get("FARS_START_YEAR", "2010"))
+START_YEAR = int(os.environ.get("FARS_START_YEAR", "2000"))
 END_YEAR = int(os.environ.get("FARS_END_YEAR", "2018"))
 MAX_BYTES_BILLED = int(
-    os.environ.get("MAX_BYTES_BILLED", "150000000")
+    os.environ.get("MAX_BYTES_BILLED", "1000000000")
 )
 YEAR_FILTER = f"WHERE L_YEAR BETWEEN {START_YEAR} AND {END_YEAR}"
 

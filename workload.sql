@@ -1,5 +1,5 @@
 -- Question 1
--- What states had the most fatal crashes between 2010 and 2018,
+-- What states had the most fatal crashes between 2000 and 2018,
 -- and how did trends vary over time?
 
 SELECT
@@ -8,7 +8,7 @@ SELECT
   COUNT(*) AS fatal_crash_count,
   IFNULL(SUM(FATALS), 0) AS total_fatalities
 FROM cmpe138_project.accident
-WHERE L_YEAR BETWEEN 2010 AND 2018
+WHERE L_YEAR BETWEEN 2000 AND 2018
 GROUP BY
   L_YEAR,
   STATE
@@ -27,7 +27,7 @@ ORDER BY
 
 -- Question 2
 -- What percentage of fatal crashes involved an alcohol-impaired driver
--- in each state between 2010 and 2018?
+-- in each state between 2000 and 2018?
 -- The denominator is the number of fatal crashes in the accident table.
 
 -- Important interpretation:
@@ -47,7 +47,7 @@ SELECT
     2
   ) AS alcohol_involved_percentage
 FROM cmpe138_project.accident
-WHERE L_YEAR BETWEEN 2010 AND 2018
+WHERE L_YEAR BETWEEN 2000 AND 2018
 GROUP BY
   L_YEAR,
   STATE
@@ -75,7 +75,7 @@ FROM (
     ST_CASE,
     DRIMPAIR
   FROM cmpe138_project.drimpair AS dr
-  WHERE L_YEAR BETWEEN 2010 AND 2018
+  WHERE L_YEAR BETWEEN 2000 AND 2018
     AND DRIMPAIR IS NOT NULL
     AND DRIMPAIR != ''
 ) AS impairment_records
@@ -101,7 +101,7 @@ WITH distracted_crashes AS (
     L_YEAR,
     ST_CASE
   FROM cmpe138_project.distract
-  WHERE L_YEAR BETWEEN 2010 AND 2018
+  WHERE L_YEAR BETWEEN 2000 AND 2018
     AND MDRDSTRD IS NOT NULL
     AND TRIM(CAST(MDRDSTRD AS STRING)) NOT IN ('', '0')
 )
@@ -124,7 +124,7 @@ FROM cmpe138_project.accident AS a
 LEFT JOIN distracted_crashes AS d
   ON a.L_YEAR = d.L_YEAR
  AND a.ST_CASE = d.ST_CASE
-WHERE a.L_YEAR BETWEEN 2010 AND 2018
+WHERE a.L_YEAR BETWEEN 2000 AND 2018
 GROUP BY a.L_YEAR, time_of_day
 ORDER BY a.L_YEAR, distracted_crashes DESC;
 
@@ -137,7 +137,7 @@ WITH distracted AS (
     ST_CASE,
     VEH_NO
   FROM cmpe138_project.distract
-  WHERE L_YEAR BETWEEN 2010 AND 2018
+  WHERE L_YEAR BETWEEN 2000 AND 2018
     AND MDRDSTRD IS NOT NULL
     AND TRIM(CAST(MDRDSTRD AS STRING)) NOT IN ('', '0')
 ),
@@ -148,7 +148,7 @@ impaired AS (
     ST_CASE,
     VEH_NO
   FROM cmpe138_project.drimpair AS dr
-  WHERE L_YEAR BETWEEN 2010 AND 2018
+  WHERE L_YEAR BETWEEN 2000 AND 2018
     AND DRIMPAIR IS NOT NULL
     AND TRIM(CAST(DRIMPAIR AS STRING)) NOT IN ('', '0')
 )
@@ -178,7 +178,7 @@ LEFT JOIN impaired AS i
   ON v.L_YEAR = i.L_YEAR
  AND v.ST_CASE = i.ST_CASE
  AND v.VEH_NO = i.VEH_NO
- WHERE v.L_YEAR BETWEEN 2010 AND 2018
+ WHERE v.L_YEAR BETWEEN 2000 AND 2018
  GROUP BY v.STATE, vehicle_type
  ORDER BY v.STATE, distracted_percentage DESC, impaired_percentage DESC;
 
@@ -201,7 +201,7 @@ SELECT
 
 FROM cmpe138_project.person
 
-WHERE L_YEAR BETWEEN 2010 AND 2018
+WHERE L_YEAR BETWEEN 2000 AND 2018
   AND REST_USE IS NOT NULL
 
 GROUP BY STATE, safety_equipment
@@ -210,18 +210,18 @@ ORDER BY STATE, fatal_or_severe_percentage DESC;
 
 -- Question 7
 -- Can a new release of crash records be inserted into the database without
--- replacing the existing 2010-2018 records?
--- Inserts a year outside the seeded range (2009 here). Pick any year that is
+-- replacing the existing 2000-2018 records?
+-- Inserts a year outside the seeded range (2019 here). Pick any year that is
 -- not already in your table. List every column your seed copied.
 INSERT INTO cmpe138_project.accident
   (L_YEAR, STATE, ST_CASE, FATALS, DRUNK_DR, HOUR)
 SELECT
   L_YEAR, STATE, ST_CASE, FATALS, DRUNK_DR, HOUR
 FROM `bigquery-public-data.dataflix_traffic_safety.accident`
-WHERE L_YEAR = 2009;
+WHERE L_YEAR = 2019;
  
 -- Put it back before the next measurement:
--- DELETE FROM cmpe138_project.accident WHERE L_YEAR = 2009;
+-- DELETE FROM cmpe138_project.accident WHERE L_YEAR = 2019;
 
 -- Question 8
 -- Can a user flag an incorrect crash record so that it is excluded from
@@ -251,7 +251,7 @@ SELECT
 FROM cmpe138_project.accident
 WHERE STATE = 'California'
   AND HOUR = 22
-  AND L_YEAR BETWEEN 2010 AND 2018
+  AND L_YEAR BETWEEN 2000 AND 2018
   AND NOT IFNULL(is_flagged, FALSE)
 GROUP BY
   L_YEAR

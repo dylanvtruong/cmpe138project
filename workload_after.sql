@@ -11,7 +11,7 @@ SELECT
   fatal_crash_count,
   total_fatalities
 FROM cmpe138_project.accident_summary
-WHERE L_YEAR BETWEEN 2010 AND 2018
+WHERE L_YEAR BETWEEN 2000 AND 2018
 ORDER BY
   L_YEAR,
   fatal_crash_count DESC,
@@ -29,7 +29,7 @@ SELECT
     2
   ) AS alcohol_involved_percentage
 FROM cmpe138_project.accident_summary
-WHERE L_YEAR BETWEEN 2010 AND 2018
+WHERE L_YEAR BETWEEN 2000 AND 2018
 ORDER BY
   L_YEAR,
   alcohol_involved_percentage DESC,
@@ -51,7 +51,7 @@ FROM (
     ST_CASE,
     DRIMPAIR
   FROM cmpe138_project.drimpair_tuned
-  WHERE L_YEAR BETWEEN 2010 AND 2018
+  WHERE L_YEAR BETWEEN 2000 AND 2018
     AND DRIMPAIR IS NOT NULL
     AND DRIMPAIR != ''
 ) AS impairment_records
@@ -75,7 +75,7 @@ WITH distracted_crashes AS (
     L_YEAR,
     ST_CASE
   FROM cmpe138_project.distract_tuned
-  WHERE L_YEAR BETWEEN 2010 AND 2018
+  WHERE L_YEAR BETWEEN 2000 AND 2018
     AND MDRDSTRD IS NOT NULL
     AND TRIM(CAST(MDRDSTRD AS STRING)) NOT IN ('', '0')
 )
@@ -98,7 +98,7 @@ FROM cmpe138_project.accident_tuned AS a
 LEFT JOIN distracted_crashes AS d
   ON a.L_YEAR = d.L_YEAR
  AND a.ST_CASE = d.ST_CASE
-WHERE a.L_YEAR BETWEEN 2010 AND 2018
+WHERE a.L_YEAR BETWEEN 2000 AND 2018
 GROUP BY a.L_YEAR, time_of_day
 ORDER BY a.L_YEAR, distracted_crashes DESC;
 
@@ -110,7 +110,7 @@ WITH distracted AS (
     ST_CASE,
     VEH_NO
   FROM cmpe138_project.distract_tuned
-  WHERE L_YEAR BETWEEN 2010 AND 2018
+  WHERE L_YEAR BETWEEN 2000 AND 2018
     AND MDRDSTRD IS NOT NULL
     AND TRIM(CAST(MDRDSTRD AS STRING)) NOT IN ('', '0')
 ),
@@ -121,7 +121,7 @@ impaired AS (
     ST_CASE,
     VEH_NO
   FROM cmpe138_project.drimpair_tuned
-  WHERE L_YEAR BETWEEN 2010 AND 2018
+  WHERE L_YEAR BETWEEN 2000 AND 2018
     AND DRIMPAIR IS NOT NULL
     AND TRIM(CAST(DRIMPAIR AS STRING)) NOT IN ('', '0')
 )
@@ -151,7 +151,7 @@ LEFT JOIN impaired AS i
   ON v.L_YEAR = i.L_YEAR
  AND v.ST_CASE = i.ST_CASE
  AND v.VEH_NO = i.VEH_NO
-WHERE v.L_YEAR BETWEEN 2010 AND 2018
+WHERE v.L_YEAR BETWEEN 2000 AND 2018
 GROUP BY v.STATE, vehicle_type
 ORDER BY v.STATE, distracted_percentage DESC, impaired_percentage DESC;
 
@@ -172,7 +172,7 @@ SELECT
 
 FROM cmpe138_project.person_tuned
 
-WHERE L_YEAR BETWEEN 2010 AND 2018
+WHERE L_YEAR BETWEEN 2000 AND 2018
   AND REST_USE IS NOT NULL
 
 GROUP BY STATE, safety_equipment
@@ -188,10 +188,10 @@ INSERT INTO cmpe138_project.accident_tuned
 SELECT
   L_YEAR, STATE, ST_CASE, FATALS, DRUNK_DR, HOUR
 FROM `bigquery-public-data.dataflix_traffic_safety.accident`
-WHERE L_YEAR = 2009;
+WHERE L_YEAR = 2019;
 
 -- Put it back before the next measurement:
--- DELETE FROM cmpe138_project.accident_tuned WHERE L_YEAR = 2009;
+-- DELETE FROM cmpe138_project.accident_tuned WHERE L_YEAR = 2019;
 
 
 -- Question 8 (updates accident_tuned; pays for one year's partition)
@@ -215,8 +215,8 @@ SELECT
 FROM cmpe138_project.accident_tuned
 WHERE STATE = 'California'
   AND HOUR = 22
-  AND L_YEAR BETWEEN 2010 AND 2018
+  AND L_YEAR BETWEEN 2000 AND 2018
   AND NOT IFNULL(is_flagged, FALSE)
 GROUP BY
   L_YEAR
-ORDER BY
+ORDER BY L_YEAR;
